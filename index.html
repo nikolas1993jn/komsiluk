@@ -1,0 +1,30 @@
+<!doctype html><html lang="bs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Komšiluk – vijesti iz regije</title>
+<style>
+:root{--bg:#faf7f2;--fg:#1d1b19;--k:#fff;--s:#736c64;--a:#c2410c;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#141210;--fg:#f1ece6;--k:#1f1c19;--s:#a59d93;--a:#fb923c}}
+body{margin:0 auto;max-width:700px;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+h1{margin:0;color:var(--a)}.s{color:var(--s);font-size:13px}
+nav{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
+button,input{font:inherit;border:1px solid var(--s);border-radius:20px;padding:6px 14px;background:var(--k);color:var(--fg);white-space:nowrap}
+button.on{background:var(--a);border-color:var(--a);color:var(--bg)}input{width:100%;box-sizing:border-box}
+a{display:block;background:var(--k);color:inherit;text-decoration:none;border-radius:12px;padding:14px;margin:10px 0}
+a b{display:block;margin:4px 0;font-size:17px}
+</style></head><body>
+<h1>Komšiluk</h1><div class="s">Šta ima novo u komšiluku</div>
+<nav id="z"></nav><nav id="r"></nav><input id="q" placeholder="Pretraži…"><main id="m">Učitavam…</main>
+<script>
+let V=[],f={z:"Sve",r:"Sve"};
+const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+function meni(k,lista){const n=document.getElementById(k);n.replaceChildren(...lista.map(x=>{const b=el("button",x,f[k]==x?"on":"");b.onclick=()=>{f[k]=x;meni(k,lista);crtaj()};return b}))}
+function crtaj(){const q=document.getElementById("q").value.toLowerCase();
+const L=V.filter(v=>(f.z=="Sve"||v.z==f.z)&&(f.r=="Sve"||v.r==f.r)&&(v.n+v.o).toLowerCase().includes(q)).slice(0,100);
+document.getElementById("m").replaceChildren(...L.map(v=>{const a=el("a","");a.href=v.l;a.target="_blank";a.rel="noopener";
+a.append(el("div",`${v.i} · ${v.z} · ${new Date(v.d).toLocaleString("hr",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})}`,"s"),el("b",v.n),el("div",v.o));return a}));
+if(!L.length)document.getElementById("m").textContent="Nema vijesti za ovaj izbor."}
+meni("z",["Sve","BiH","Srbija","Hrvatska","Crna Gora"]);
+meni("r",["Sve","Politika i ekonomija","Sport","Zabava i kultura","Tehnologija"]);
+document.getElementById("q").oninput=crtaj;
+const ucitaj=()=>fetch("vijesti.json?"+Date.now()).then(r=>r.json()).then(d=>{V=d;crtaj()}).catch(()=>{if(!V.length)document.getElementById("m").textContent="Vijesti još nisu preuzete."});
+ucitaj();setInterval(ucitaj,600000);
+</script></body></html>
