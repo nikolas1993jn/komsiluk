@@ -1,5 +1,6 @@
 <!doctype html><html lang="bs"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Komšiluk – vijesti iz regije</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="ikona.png"><link rel="apple-touch-icon" href="ikona.png"><meta name="theme-color" content="#0d0b12">
 <style>
 :root{--bg:#0d0b12;--fg:#f6f2ff;--k:#1a1724;--s:#a9a2bb;--a:#ff5a36;color-scheme:dark}
 *{box-sizing:border-box}
@@ -22,6 +23,7 @@ main a:first-child b{font-size:clamp(24px,5vw,36px)}
 main a .t{color:var(--c);font-size:12px;font-weight:800;text-transform:uppercase}
 main a img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px}
 main a:first-child img{aspect-ratio:21/9}
+main a .d{margin-top:12px;font-size:13px;padding:6px 14px}
 </style></head><body>
 <header><h1>Komšiluk.</h1><div>Sve što se priča preko plota · BiH · Srbija · Hrvatska · Crna Gora</div></header>
 <nav id="z"></nav><nav id="r"></nav><input id="q" placeholder="Pretraži…"><main id="m">Učitavam…</main>
@@ -33,7 +35,9 @@ function crtaj(){const q=document.getElementById("q").value.toLowerCase();
 const L=V.filter(v=>(f.z=="Sve"||v.z==f.z)&&(f.r=="Sve"||v.r==f.r)&&(v.n+v.o).toLowerCase().includes(q)).slice(0,100);
 document.getElementById("m").replaceChildren(...L.map(v=>{const a=el("a","");a.href=v.l;a.target="_blank";a.rel="noopener";
 a.style.setProperty("--c",{"Sport":"#22c55e","Tehnologija":"#38bdf8","Zabava i kultura":"#e879f9","Politika i ekonomija":"#ff5a36"}[v.r]||"#facc15");
-a.append(el("div",v.r,"t"),el("div",`${v.i} · ${v.z} · ${new Date(v.d).toLocaleString("hr",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})}`,"s"),el("b",v.n),el("div",v.o));if(v.s){const g=new Image();g.loading="lazy";g.alt="";g.referrerPolicy="no-referrer";g.onerror=()=>g.remove();g.src=v.s;a.prepend(g)}return a}));
+a.append(el("div",v.r,"t"),el("div",`${v.i} · ${v.z} · ${new Date(v.d).toLocaleString("hr",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})}`,"s"),el("b",v.n),el("div",v.o));if(v.s){const g=new Image();g.loading="lazy";g.alt="";g.referrerPolicy="no-referrer";g.onerror=()=>g.remove();g.src=v.s;a.prepend(g)}const b=el("button","↗ Podijeli","d");b.onclick=e=>{e.preventDefault();e.stopPropagation();
+if(navigator.share)navigator.share({title:v.n,url:v.l}).catch(()=>{});
+else navigator.clipboard.writeText(v.l).then(()=>b.textContent="Link kopiran ✓").catch(()=>{})};a.append(b);return a}));
 if(!L.length)document.getElementById("m").textContent="Nema vijesti za ovaj izbor."}
 meni("z",["Sve","BiH","Srbija","Hrvatska","Crna Gora"]);
 meni("r",["Sve","Politika i ekonomija","Sport","Zabava i kultura","Tehnologija"]);
