@@ -24,14 +24,27 @@ main a .t{color:var(--c);font-size:12px;font-weight:800;text-transform:uppercase
 main a img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px}
 main a:first-child img{aspect-ratio:21/9}
 main a .d{margin-top:12px;font-size:13px;padding:6px 14px}
+details{background:var(--k);border-radius:14px;padding:12px 16px;margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+details a{display:block;color:inherit;margin-top:10px;font-size:14px}
 </style></head><body>
 <header><h1>Komšiluk.</h1><div>Sve što se priča preko plota · BiH · Srbija · Hrvatska · Crna Gora</div></header>
-<nav id="z"></nav><nav id="r"></nav><input id="q" placeholder="Pretraži…"><main id="m">Učitavam…</main>
+<nav id="z"></nav><nav id="r"></nav><input id="q" placeholder="Pretraži…"><section id="t" hidden></section><main id="m">Učitavam…</main>
 <script>
 let V=[],f={z:"Sve",r:"Sve"};
 const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
 function meni(k,lista){const n=document.getElementById(k);n.replaceChildren(...lista.map(x=>{const b=el("button",x,f[k]==x?"on":"");b.onclick=()=>{f[k]=x;meni(k,lista);crtaj()};return b}))}
-function crtaj(){const q=document.getElementById("q").value.toLowerCase();
+const stop=new Set("nakon koji koja koje kako zbog protiv jos vise bise danas video foto evo ovo ova ovaj pred prema kada gdje".split(" "));
+const rijeci=t=>new Set(t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"dj").replace(/ije/g,"e").split(/[^a-z0-9]+/).filter(w=>w.length>3&&!stop.has(w)).map(w=>w.slice(0,5)));
+function grupe(L){const G=[];for(const v of L.slice(0,300)){const w=rijeci(v.n);
+const g=G.find(g=>{const n=[...w].filter(x=>g.w.has(x)).length;return n>=3&&n/Math.min(w.size,g.w.size)>=.4&&Math.abs(new Date(v.d)-new Date(g.v[0].d))<1296e5});
+if(g)g.v.push(v);else G.push({w,v:[v]})}
+const br=g=>new Set(g.v.map(v=>v.i)).size;return G.filter(g=>br(g)>1).sort((a,b)=>br(b)-br(a)).slice(0,5)}
+function teme(){const s=document.getElementById("t"),G=grupe(V);
+s.hidden=!G.length||f.z!="Sve"||f.r!="Sve"||!!document.getElementById("q").value;
+s.replaceChildren(el("h2","🔥 Glavne teme"),...G.map(g=>{const d=el("details","");d.append(el("summary",`${g.v[0].n} (${new Set(g.v.map(v=>v.i)).size} izvora)`));
+for(const v of g.v){const a=el("a",`${v.i} (${v.z}): ${v.n}`);a.href=v.l;a.target="_blank";a.rel="noopener";d.append(a)}return d}))}
+function crtaj(){teme();const q=document.getElementById("q").value.toLowerCase();
 const L=V.filter(v=>(f.z=="Sve"||v.z==f.z)&&(f.r=="Sve"||v.r==f.r)&&(v.n+v.o).toLowerCase().includes(q)).slice(0,100);
 document.getElementById("m").replaceChildren(...L.map(v=>{const a=el("a","");a.href=v.l;a.target="_blank";a.rel="noopener";
 a.style.setProperty("--c",{"Sport":"#22c55e","Tehnologija":"#38bdf8","Zabava i kultura":"#e879f9","Politika i ekonomija":"#ff5a36"}[v.r]||"#facc15");
