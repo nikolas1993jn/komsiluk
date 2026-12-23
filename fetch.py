@@ -31,6 +31,16 @@ def rubrika(tekst):
 def cisti(s):
     return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s or "")).split())
 
+def slika(it):
+    for e in it.iter():
+        tag = e.tag.split("}")[-1]; u = e.get("url", "")
+        if tag in ("enclosure","content","thumbnail") and u.startswith("https") and ("image" in e.get("type","")+e.get("medium","") or re.search(r"\.(jpe?g|png|webp)", u, re.I)):
+            return u
+    for e in it.iter():
+        m = re.search(r'<img[^>]+src=["\'](https://[^"\']+)', e.text or "")
+        if m: return html.unescape(m.group(1))
+    return ""
+
 def parsiraj(xml, zemlja, izvor, stalna):
     out = []
     for it in ET.fromstring(xml).iter("item"):
@@ -44,7 +54,7 @@ def parsiraj(xml, zemlja, izvor, stalna):
         if len(opis) > 140: opis = opis[:140].rsplit(" ",1)[0] + "…"
         kat = " ".join(c.text or "" for c in it.findall("category"))
         r = stalna or rubrika(kat + " " + link.split("/",3)[-1].rsplit("/",1)[0])
-        out.append(dict(z=zemlja, i=izvor, n=naslov, o=opis, l=link, r=r, d=d.isoformat()))
+        out.append(dict(s=slika(it), z=zemlja, i=izvor, n=naslov, o=opis, l=link, r=r, d=d.isoformat()))
     return out[:30]
 
 def main():
