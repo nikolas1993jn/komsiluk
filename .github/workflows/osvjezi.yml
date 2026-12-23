@@ -1,0 +1,17 @@
+name: Osvjezi vijesti
+on:
+  schedule: [{cron: "7,37 * * * *"}]
+  push:
+  workflow_dispatch:
+permissions: {contents: read, pages: write, id-token: write}
+concurrency: {group: pages}
+jobs:
+  objavi:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 fetch.py && mkdir site && cp index.html vijesti.json site/
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - uses: actions/deploy-pages@v4
